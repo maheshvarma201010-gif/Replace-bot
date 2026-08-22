@@ -4,17 +4,25 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+def clean_val(val: str) -> str:
+    if not val:
+        return ""
+    return val.strip().strip("'").strip('"')
+
 class Config:
-    BOT_TOKEN: str = os.getenv("BOT_TOKEN", "")
-    MONGO_URI: str = os.getenv("MONGO_URI", "mongodb://localhost:27017")
-    DATABASE_NAME: str = os.getenv("DATABASE_NAME", "pokemon_bot")
+    BOT_TOKEN: str = clean_val(os.getenv("BOT_TOKEN", ""))
+    MONGO_URI: str = clean_val(os.getenv("MONGO_URI", "mongodb://localhost:27017"))
 
-    API_ID: int = int(os.getenv("API_ID", "6"))
-    API_HASH: str = os.getenv("API_HASH", "eb06d4abfb49dc3eeb1aeb98ae0f581e")
+    raw_db_name = clean_val(os.getenv("DATABASE_NAME", "pokemon_bot"))
+    # Replace spaces or invalid database characters with underscores
+    DATABASE_NAME: str = raw_db_name.replace(" ", "_").replace("/", "_").replace("\\", "_").replace(".", "_") or "pokemon_bot"
 
-    OWNER_ID: int = int(os.getenv("OWNER_ID", "0"))
+    API_ID: int = int(clean_val(os.getenv("API_ID", "6")) or "6")
+    API_HASH: str = clean_val(os.getenv("API_HASH", "eb06d4abfb49dc3eeb1aeb98ae0f581e")) or "eb06d4abfb49dc3eeb1aeb98ae0f581e"
 
-    raw_admin_ids = os.getenv("ADMIN_IDS", "")
+    OWNER_ID: int = int(clean_val(os.getenv("OWNER_ID", "0")) or "0")
+
+    raw_admin_ids = clean_val(os.getenv("ADMIN_IDS", ""))
     ADMIN_IDS: List[int] = []
     if raw_admin_ids:
         try:

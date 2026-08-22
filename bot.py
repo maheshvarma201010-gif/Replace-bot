@@ -47,6 +47,37 @@ class PokemonGameBot:
             except Exception as e:
                 logger.error(f"Error in cleanup background task: {e}")
 
+    async def _send_startup_notifications(self):
+        ready_message = "🤖 **Pokémon Bot is online and ready!** 🎮\n\nType /start to begin your adventure!"
+        recipients = set()
+
+        if config.OWNER_ID:
+            recipients.add(config.OWNER_ID)
+        for admin_id in config.ADMIN_IDS:
+            if admin_id:
+                recipients.add(admin_id)
+
+        # Get all registered users from database
+        try:
+            cursor = self.db.users.find({}, {"user_id": 1})
+            async for user_doc in cursor:
+                uid = user_doc.get("user_id")
+                if uid:
+                    recipients.add(uid)
+        except Exception as e:
+            logger.error(f"Error fetching users for startup notification: {e}")
+
+        logger.info(f"Sending startup notification to {len(recipients)} recipient(s)...")
+        sent_count = 0
+        for chat_id in recipients:
+            try:
+                await self.app.send_message(chat_id, ready_message)
+                sent_count += 1
+            except Exception as e:
+                logger.debug(f"Could not send startup message to {chat_id}: {e}")
+
+        logger.info(f"Startup notifications sent successfully to {sent_count} recipient(s).")
+
     async def start(self):
         logger.info("Initializing Pokémon Telegram Game Bot...")
 
@@ -72,6 +103,9 @@ class PokemonGameBot:
         await self.app.start()
         bot_info = await self.app.get_me()
         logger.info(f"✨ Pokémon Bot successfully started as @{bot_info.username} (ID: {bot_info.id})")
+
+        # Send startup message to all users, admins, and owner
+        asyncio.create_task(self._send_startup_notifications())
 
     async def stop(self):
         logger.info("Initiating graceful shutdown...")
