@@ -1,44 +1,34 @@
 import os
-import logging
 from typing import List
 from dotenv import load_dotenv
 
 load_dotenv()
 
 class Config:
-    API_ID: int = int(os.getenv("API_ID", "0"))
-    API_HASH: str = os.getenv("API_HASH", "")
     BOT_TOKEN: str = os.getenv("BOT_TOKEN", "")
     MONGO_URI: str = os.getenv("MONGO_URI", "mongodb://localhost:27017")
-    DATABASE_NAME: str = os.getenv("DATABASE_NAME", "telegram_replace_bot")
+    DATABASE_NAME: str = os.getenv("DATABASE_NAME", "pokemon_bot")
 
-    # Parse comma-separated ADMIN_IDS
-    _admin_ids_raw = os.getenv("ADMIN_IDS", "")
-    ADMIN_IDS: List[int] = [
-        int(x.strip()) for x in _admin_ids_raw.split(",") if x.strip().isdigit() or (x.strip().startswith("-") and x.strip()[1:].isdigit())
-    ]
+    API_ID: int = int(os.getenv("API_ID", "6"))
+    API_HASH: str = os.getenv("API_HASH", "eb06d4abfb49dc3eeb1aeb98ae0f581e")
 
-    PORT: int = int(os.getenv("PORT", "10000"))
-    HOST: str = os.getenv("HOST", "0.0.0.0")
+    OWNER_ID: int = int(os.getenv("OWNER_ID", "0"))
 
-    # Engine Settings
-    CONCURRENCY: int = int(os.getenv("CONCURRENCY", "5"))
-    EDIT_SLEEP: float = float(os.getenv("EDIT_SLEEP", "0.1"))
-    PROGRESS_UPDATE_INTERVAL: float = float(os.getenv("PROGRESS_UPDATE_INTERVAL", "3.0"))
+    raw_admin_ids = os.getenv("ADMIN_IDS", "")
+    ADMIN_IDS: List[int] = []
+    if raw_admin_ids:
+        try:
+            ADMIN_IDS = [int(x.strip()) for x in raw_admin_ids.split(",") if x.strip()]
+        except ValueError:
+            ADMIN_IDS = []
 
-    @classmethod
-    def validate(cls):
-        missing = []
-        if not cls.API_ID:
-            missing.append("API_ID")
-        if not cls.API_HASH:
-            missing.append("API_HASH")
-        if not cls.BOT_TOKEN:
-            missing.append("BOT_TOKEN")
-        if not cls.MONGO_URI:
-            missing.append("MONGO_URI")
+    if OWNER_ID and OWNER_ID not in ADMIN_IDS:
+        ADMIN_IDS.append(OWNER_ID)
 
-        if missing:
-            logging.warning(f"Missing essential configuration environment variables: {', '.join(missing)}")
+    def validate(self):
+        if not self.BOT_TOKEN:
+            raise ValueError("BOT_TOKEN is required in .env or environment variables.")
+        if not self.MONGO_URI:
+            raise ValueError("MONGO_URI is required in .env or environment variables.")
 
 config = Config()

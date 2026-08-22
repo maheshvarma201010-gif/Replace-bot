@@ -1,74 +1,70 @@
-# 🚀 Production-Ready Telegram Replace Editor Bot
+# 🐾 Production-Ready Pokémon Telegram Game Bot
 
-[![Python Version](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
+[![Python Version](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 [![Pyrogram](https://img.shields.io/badge/Pyrogram-v2.0.106-orange.svg)](https://docs.pyrogram.org/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Motor%20Async-green.svg)](https://motor.readthedocs.io/)
+[![PokéAPI](https://img.shields.io/badge/PokéAPI-v2-yellow.svg)](https://pokeapi.co/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-blue.svg)](https://www.docker.com/)
-[![Render](https://img.shields.io/badge/Render-Compatible-black.svg)](https://render.com/)
 
-A professional, high-speed, production-ready Python Telegram Replace Editor Bot designed to safely and efficiently edit tens of thousands of Telegram channel post captions.
-
----
-
-## 🌟 Key Features
-
-- ⚡ **High-Speed Async Engine**: Fully asynchronous batch processing built with Pyrogram and Motor.
-- 🎯 **Smart Replace Engine**: Replaces exact text, URLs, domains, and user handles while preserving trailing paths (e.g., `https://olddomain.com/path` ➔ `https://newdomain.com/path`).
-- 🔗 **Re-Hyperlinking & Entity Preservation**: Automatically re-hyperlinks matching `TEXT_LINK` entities and adjusts formatting entity offsets (Bold, Italic, Spoilers, etc.).
-- 🔄 **FloodWait Handling & Auto Retry**: Automatic backoff and retry mechanism for Telegram rate limits.
-- 💾 **Resume State Support**: Automatically saves batch progress in MongoDB and resumes interrupted operations.
-- 🌐 **Render Web Service Ready**: Embedded `aiohttp` web server bound to `0.0.0.0:$PORT` with `/` and `/health` endpoints to pass Render health checks seamlessly.
-- 🔐 **Multi-Admin Support**: Secure admin authorization filter.
+A complete, production-ready, highly optimized Pokémon Telegram Game Bot built with Python 3.11+, Pyrogram, MongoDB (Motor), and PokéAPI.
 
 ---
 
-## 📂 Project Structure
+## 🌟 Features
 
+- 🎮 **Interactive User System**: Starter Pokémon selection, trainer profiles, Level & XP progression, coin balances, win/loss stats.
+- 🌲 **Wild Pokémon Spawning**: Automatic group chat spawner with configurable rates for Normal, Rare, Legendary, and Shiny Pokémon.
+- 🎯 **Atomic Catch Mechanics**: Race-condition safe catching system preventing multiple users from claiming the same spawn.
+- 📖 **Paginated Pokédex**: Complete view of collected Pokémon with stats, moves, IV percentage, and official artwork (`sprites.other.official-artwork.front_default`).
+- ⚔️ **Turn-Based Battle Engine**: Complex battle mechanics featuring HP, damage calculation, type effectiveness, STAB, critical hits, speed turn order, move selection, defend, switch, and run commands.
+- 🤝 **Secure Trading System**: Interactive trade proposals, Pokémon selection, double-confirmation, and atomic ownership swapping with expiration timers.
+- 🎒 **Inventory & Item Usage**: Poké Balls, Potions, Rare Candies (level up), and Evolution Stones (Fire, Water, Leaf, Thunder).
+- 🏪 **Shop**: In-game marketplace to purchase items with coins.
+- 🎁 **Daily Reward**: 24-hour cooldown reward claim system.
+- 🏆 **Leaderboard**: Global top trainers ranked by level, coins, and wins.
+- 🛠️ **Admin Controls**: Force spawn, give/remove Pokémon, add/remove coins and items, group spawn toggles, global broadcast.
+- 🗄️ **MongoDB Caching**: Automatic caching of PokéAPI endpoints to minimize external requests and guarantee fast response times.
+
+---
+
+## 🛠️ BotFather Setup
+
+1. Open Telegram and search for [@BotFather](https://t.me/BotFather).
+2. Create a new bot using `/newbot`.
+3. Save the generated `BOT_TOKEN`.
+4. Turn off Group Privacy Mode via `/setprivacy` -> Select your bot -> **Disable** (so the bot can count group messages to spawn wild Pokémon).
+
+---
+
+## 🗄️ MongoDB Setup
+
+1. Install MongoDB locally or create a free cluster on [MongoDB Atlas](https://www.mongodb.com/cloud/atlas).
+2. Get your MongoDB Connection String (e.g. `mongodb://localhost:27017` or `mongodb+srv://<username>:<password>@cluster.mongodb.net`).
+
+---
+
+## ⚙️ Environment Variables
+
+Create a `.env` file in the root directory (or copy `.env.example`):
+
+```env
+BOT_TOKEN=1234567890:ABCdefGHIjklMNOpqrsTUVwxyZ
+MONGO_URI=mongodb://localhost:27017
+DATABASE_NAME=pokemon_bot
+API_ID=6
+API_HASH=eb06d4abfb49dc3eeb1aeb98ae0f581e
+OWNER_ID=123456789
+ADMIN_IDS=123456789,987654321
 ```
-.
-├── bot/
-│   ├── callbacks/         # Inline keyboard callbacks
-│   ├── commands/          # Telegram command handlers (/start, /batch, /cancel, etc.)
-│   ├── core/              # Conversation state management
-│   ├── database/          # MongoDB Motor database client
-│   ├── handlers/          # Interactive batch workflow handlers
-│   ├── keyboards/         # Custom inline keyboard markups
-│   ├── middlewares/       # Admin authorization filters
-│   ├── models/            # Data models
-│   ├── services/          # Core Replace Engine, Batch Engine, and Health Server
-│   └── utils/             # Logger setup and link parsing helpers
-├── config.py              # Environment configuration loader
-├── main.py                # Main lifecycle entrypoint
-├── requirements.txt       # Project dependencies
-├── Dockerfile             # Production Docker build setup
-├── docker-compose.yml     # Docker Compose multi-container setup
-├── .env.example           # Environment template
-└── README.md              # Project documentation
-```
 
 ---
 
-## 🛠️ Environment Variables
-
-Create a `.env` file in the root directory using `.env.example`:
-
-| Variable | Description |
-| :--- | :--- |
-| `API_ID` | Telegram API ID from my.telegram.org |
-| `API_HASH` | Telegram API Hash from my.telegram.org |
-| `BOT_TOKEN` | Bot Token from @BotFather |
-| `MONGO_URI` | MongoDB Connection URI |
-| `ADMIN_IDS` | Comma-separated Telegram User IDs of authorized admins |
-| `PORT` | Web server port (Default: `10000` for Render) |
-
----
-
-## 🚀 Local Deployment
+## 🚀 Local Installation
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/yourusername/telegram-replace-bot.git
-   cd telegram-replace-bot
+   git clone https://github.com/yourusername/pokemon-telegram-bot.git
+   cd pokemon-telegram-bot
    ```
 
 2. **Set up virtual environment & install dependencies**:
@@ -78,58 +74,67 @@ Create a `.env` file in the root directory using `.env.example`:
    pip install -r requirements.txt
    ```
 
-3. **Configure environment**:
+3. **Run the bot**:
    ```bash
-   cp .env.example .env
-   # Edit .env with your credentials
-   ```
-
-4. **Run the bot**:
-   ```bash
-   python3 main.py
+   python bot.py
    ```
 
 ---
 
 ## 🐳 Docker Deployment
 
-Run with Docker Compose:
+Build and run using Docker:
+
 ```bash
-docker-compose up --build -d
+docker build -t pokemon-bot .
+docker run -d --name pokemon-bot --env-file .env pokemon-bot
+```
+
+Or using Docker Compose:
+
+```bash
+docker-compose up -d --build
 ```
 
 ---
 
-## 🌐 Deploy on Render Web Service
+## 🤖 Commands Reference
 
-1. Create a new **Web Service** on [Render](https://render.com/).
-2. Connect your GitHub repository.
-3. Set Environment to **Docker**.
-4. Add your `.env` variables under Render Environment settings (`API_ID`, `API_HASH`, `BOT_TOKEN`, `MONGO_URI`, `ADMIN_IDS`).
-5. Render will automatically detect the `HEALTHCHECK` endpoint at `http://0.0.0.0:$PORT/health` and deploy successfully without port binding errors.
+### User Commands
+- `/start` — Register trainer profile & main menu / starter selection.
+- `/pokedex` — View caught Pokémon collection with stats & artwork.
+- `/profile` — View trainer stats, level, XP, coins, and battle records.
+- `/inventory` — Open bag to view items and use Rare Candies/Stones.
+- `/shop` — Buy Poké Balls, Potions, Rare Candies, and Stones.
+- `/daily` — Claim daily rewards (Coins, Poké Balls, XP).
+- `/battle @username` — Challenge another trainer to a turn-based battle.
+- `/trade @username` — Send a trade request to another trainer.
+- `/top` — View global trainer leaderboards.
 
----
+### Group Commands
+- `/pokemon_on` — Enable automatic Pokémon spawns in group.
+- `/pokemon_off` — Disable automatic Pokémon spawns in group.
 
-## 🤖 Commands
-
-- `/start` - Display welcome banner and interactive buttons.
-- `/batch` - Launch multi-step interactive replacement setup workflow.
-- `/cancel` - Cancel active workflow setup or running batch process.
-- `/status` - Check current batch job progress details.
-- `/ping` - Test response latency.
-- `/help` - View usage instructions.
+### Admin Commands
+- `/admin` — Show admin control panel.
+- `/spawn` — Force spawn a wild Pokémon immediately.
+- `/givepokemon <user_id> <pokemon_name/id>` — Give a Pokémon to a user.
+- `/addcoins <user_id> <amount>` — Add coins to a user's balance.
+- `/pokemon_stats` — Display bot-wide database metrics.
+- `/broadcast <message>` — Send announcement to all registered users.
 
 ---
 
 ## 🧪 Running Tests
 
-Run the test suite with pytest:
+Run unit test suite using `pytest`:
+
 ```bash
-python3 -m pytest
+python -m pytest
 ```
 
 ---
 
 ## 📜 License
 
-MIT License. Designed and engineered for high-performance production Telegram channel management.
+MIT License. Engineered for maximum stability, fast performance, and a smooth Pokémon gaming experience on Telegram!
