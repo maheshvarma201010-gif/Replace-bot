@@ -15,6 +15,8 @@ class Database:
         self.trades = self.db["trades"]
         self.spawns = self.db["spawns"]
         self.groups = self.db["groups"]
+        self.auth_groups = self.db["auth_groups"]
+        self.admins = self.db["admins"]
 
     async def connect(self):
         try:
@@ -52,6 +54,8 @@ class Database:
         await self.spawns.create_index("spawn_id", unique=True)
 
         await self.groups.create_index("chat_id", unique=True)
+        await self.auth_groups.create_index("chat_id", unique=True)
+        await self.admins.create_index("user_id", unique=True)
         logger.info("Indexes created successfully.")
 
     async def close(self):

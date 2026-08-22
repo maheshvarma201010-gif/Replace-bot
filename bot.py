@@ -16,6 +16,10 @@ from handlers.catch import register_catch_handlers
 from handlers.battle import register_battle_handlers
 from handlers.trade import register_trade_handlers
 from handlers.admin import register_admin_handlers
+from handlers.region import register_region_handlers
+from handlers.hunt import register_hunt_handlers
+from handlers.team import register_team_handlers
+from handlers.panel import register_panel_handlers
 from utils.logger import logger
 
 class PokemonGameBot:
@@ -57,7 +61,6 @@ class PokemonGameBot:
             if admin_id:
                 recipients.add(admin_id)
 
-        # Get all registered users from database
         try:
             cursor = self.db.users.find({}, {"user_id": 1})
             async for user_doc in cursor:
@@ -81,7 +84,6 @@ class PokemonGameBot:
     async def start(self):
         logger.info("Initializing Pokémon Telegram Game Bot...")
 
-        # Connect to MongoDB
         await self.db.connect()
 
         # Register Pyrogram Handlers
@@ -95,16 +97,17 @@ class PokemonGameBot:
         register_battle_handlers(self.app)
         register_trade_handlers(self.app)
         register_admin_handlers(self.app)
+        register_region_handlers(self.app)
+        register_hunt_handlers(self.app)
+        register_team_handlers(self.app)
+        register_panel_handlers(self.app)
 
-        # Start cleanup task
         self.cleanup_task = asyncio.create_task(self._cleanup_loop())
 
-        # Start Pyrogram Client
         await self.app.start()
         bot_info = await self.app.get_me()
         logger.info(f"✨ Pokémon Bot successfully started as @{bot_info.username} (ID: {bot_info.id})")
 
-        # Send startup message to all users, admins, and owner
         asyncio.create_task(self._send_startup_notifications())
 
     async def stop(self):

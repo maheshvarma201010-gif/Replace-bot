@@ -1,5 +1,5 @@
 import time
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 from database.mongodb import Database
 
 class UsersDAO:
@@ -12,7 +12,6 @@ class UsersDAO:
     async def create_user(self, user_id: int, username: str, name: str) -> Dict[str, Any]:
         existing = await self.get_user(user_id)
         if existing:
-            # Update username/name if changed
             await self.db.users.update_one(
                 {"user_id": user_id},
                 {"$set": {"username": username, "name": name}}
@@ -27,6 +26,8 @@ class UsersDAO:
             "xp": 0,
             "level": 1,
             "has_starter": False,
+            "selected_region": "Kanto",
+            "team": [], # List of instance_ids, max 6
             "wins": 0,
             "losses": 0,
             "daily_reward_time": 0,
@@ -34,7 +35,6 @@ class UsersDAO:
         }
         await self.db.users.insert_one(user_doc)
 
-        # Initialize default inventory
         await self.db.inventory.update_one(
             {"user_id": user_id},
             {"$setOnInsert": {
@@ -56,6 +56,20 @@ class UsersDAO:
         )
         return user_doc
 
+    async def set_selected_region(self, user_id: int, region: str):
+        await self.db.users.update_one(
+            {"user_id": user_id},
+            {"$set": {"selected_region": region}}
+        )
+
+    async def set_user_team(self, user_id: int, team_instance_ids: List[str]):
+        # Limit max 6
+        team_instance_ids = team_instance_ids[:6]
+        await self.db.users.update_one(
+            {"user_id": user_id},
+            {"$set": {"team": team_instance_ids}}
+        )
+
     async def update_coins(self, user_id: int, amount: int) -> bool:
         res = await self.db.users.update_one(
             {"user_id": user_id},
@@ -71,7 +85,6 @@ class UsersDAO:
         new_xp = user.get("xp", 0) + xp_amount
         current_level = user.get("level", 1)
 
-        # Calculate level required XP: level * 100
         new_level = current_level
         while new_xp >= new_level * 100:
             new_level += 1
