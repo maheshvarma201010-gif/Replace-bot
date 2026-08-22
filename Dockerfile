@@ -21,12 +21,5 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application source code
 COPY . .
 
-# Expose default HTTP port for Render health check
-EXPOSE 10000
-
-# Container healthcheck
-HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:${PORT:-10000}/health || exit 1
-
-# Launch application
-CMD ["python", "main.py"]
+# Application startup command
+CMD ["python", "bot.py"]
